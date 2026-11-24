@@ -108,7 +108,7 @@ export default function AnimatedFooter({
   year = new Date().getFullYear(),
   name = 'CLEMENT PEAMBA SUMNI',
 }) {
-  const plainText = `© ${year} — Developed by ${name}`;
+  const plainText = `© ${year} — Powered by ${name}`;
 
   return (
     <footer className="anim-footer" aria-label={plainText}>
@@ -140,7 +140,7 @@ export default function AnimatedFooter({
           style={{ '--delay': '2640ms' }}
           aria-hidden="true"
         >
-          Developed by
+          Powered by
         </span>
         <span
           className="anim-footer__item anim-footer__name"

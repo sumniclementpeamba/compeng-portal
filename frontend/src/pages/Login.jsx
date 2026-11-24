@@ -12,7 +12,7 @@ const PROFILE_IMG = '/images2.jpeg';
 const REP_CAPTION = 'Billy Boye Antwi · Course Rep';
 const LOGIN_ID_MAX_LEN = 30;
 
-const CREATOR_NAME = 'CLEMENT PEAMBA SUMNI';
+const CREATOR_NAME = 'NEXKRAFT TECHNOLOGIES GH';
 const COPYRIGHT_YEAR = new Date().getFullYear();
 
 const PROTECTED_ROUTES = ['/manage'];
