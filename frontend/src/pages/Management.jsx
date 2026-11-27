@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { resourcesApi } from '../api/resources';
-import { api, apiUrl, getToken, API_BASE } from '../api/client'; 
+import { api, apiUrl, getToken, API_BASE } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { PageHeader, StatCard, EmptyState } from '../components/PageUI';
 import { useAutoRefresh, AUTO_REFRESH_MS } from '../hooks/useAutoRefresh';
@@ -545,7 +545,6 @@ function MembersPanel() {
     ]);
   }, AUTO_REFRESH_MS);
 
-  // After CSV import, refresh both
   useEffect(() => {
     if (csvResult) {
       load({ silent: true });
@@ -558,6 +557,8 @@ function MembersPanel() {
     setErr('');
     try {
       const token = getToken();
+      // Must hit the backend origin — a relative URL on Vercel
+      // resolves to the frontend host and returns index.html.
       const url = `${API_BASE}/api/members/export/?format=${format}`;
       const res = await fetch(url, {
         headers: token ? { Authorization: `Token ${token}` } : {},
@@ -573,10 +574,22 @@ function MembersPanel() {
       const a = document.createElement('a');
       a.href = blobUrl;
       a.download = filename;
+      a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
-      a.remove();
-      URL.revokeObjectURL(blobUrl);
+
+      // Give the browser time to actually start reading the blob before
+      // we destroy the anchor and revoke the object URL. Doing this
+      // synchronously right after a.click() cancels the download on
+      // Safari, Firefox, and some Chromium builds.
+      setTimeout(() => {
+        try {
+          a.remove();
+          URL.revokeObjectURL(blobUrl);
+        } catch {
+          // ignore — best-effort cleanup
+        }
+      }, 1000);
     } catch (e) {
       setErr(e.message);
     } finally {
@@ -646,7 +659,6 @@ function MembersPanel() {
     admins: members.filter((m) => m.role === 'admin').length,
   };
 
-  // Apply the client-side completeness filter on top of the server-filtered list
   const visibleMembers = useMemo(() => {
     if (!completenessFilter) return members;
     return members.filter((m) => {
