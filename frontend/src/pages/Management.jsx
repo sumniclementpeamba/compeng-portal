@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { resourcesApi } from '../api/resources';
-import { api, apiUrl, getToken } from '../api/client';
+import { api, apiUrl, getToken, API_BASE } from '../api/client'; 
 import { useAuth } from '../context/AuthContext';
 import { PageHeader, StatCard, EmptyState } from '../components/PageUI';
 import { useAutoRefresh, AUTO_REFRESH_MS } from '../hooks/useAutoRefresh';
@@ -558,7 +558,7 @@ function MembersPanel() {
     setErr('');
     try {
       const token = getToken();
-      const url = `/api/members/export/?format=${format}`;
+      const url = `${API_BASE}/api/members/export/?format=${format}`;
       const res = await fetch(url, {
         headers: token ? { Authorization: `Token ${token}` } : {},
       });
