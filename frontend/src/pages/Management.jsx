@@ -552,19 +552,41 @@ function MembersPanel() {
     }
   }, [csvResult, load, loadSummary]);
 
-  async function downloadMembers(format) {
+    async function downloadMembers(format) {
     setDownloading(format);
     setErr('');
     try {
       const token = getToken();
-      // Must hit the backend origin — a relative URL on Vercel
-      // resolves to the frontend host and returns index.html.
-      const url = `${API_BASE}/api/members/export/?format=${format}`;
+      if (!token) {
+        throw new Error('You are not signed in. Please log out and log back in.');
+      }
+
+      const url = `${API_BASE}/api/members/export/?format=${encodeURIComponent(format)}`;
       const res = await fetch(url, {
         headers: token ? { Authorization: `Token ${token}` } : {},
       });
-      if (!res.ok) throw new Error(`Download failed (${res.status})`);
+
+      if (!res.ok) {
+        throw new Error(`Download failed (${res.status} ${res.statusText}).`);
+      }
+
+      // Guard against the SPA-fallback gotcha: if the response is HTML,
+      // the fetch hit the frontend host instead of the backend. Throw
+      // a clear error rather than saving an HTML file as CSV/XLSX.
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (contentType.includes('text/html')) {
+        throw new Error(
+          'Got an HTML page instead of a file. The export request hit the ' +
+          'frontend instead of the backend. Check that VITE_API_BASE_URL is ' +
+          'set to https://compeng-portal.onrender.com on Vercel (or rely on ' +
+          'the hardcoded fallback in client.js).'
+        );
+      }
+
       const blob = await res.blob();
+      if (blob.size === 0) {
+        throw new Error('Backend returned an empty file. Check Render logs for errors during export.');
+      }
 
       const today = new Date().toISOString().slice(0, 10);
       const ext = format === 'xlsx' ? 'xlsx' : 'csv';
@@ -578,10 +600,7 @@ function MembersPanel() {
       document.body.appendChild(a);
       a.click();
 
-      // Give the browser time to actually start reading the blob before
-      // we destroy the anchor and revoke the object URL. Doing this
-      // synchronously right after a.click() cancels the download on
-      // Safari, Firefox, and some Chromium builds.
+      // Give the browser time to open the blob before we destroy it.
       setTimeout(() => {
         try {
           a.remove();
@@ -593,7 +612,7 @@ function MembersPanel() {
     } catch (e) {
       setErr(e.message);
     } finally {
-      setDownloading(null);
+      setTimeout(() => setDownloading(null), 1500);
     }
   }
 
