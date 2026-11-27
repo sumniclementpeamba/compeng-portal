@@ -2,7 +2,10 @@ const TOKEN_KEY = 'compeng.token';
 
 // Backend origin for cross-origin fetches (Render + Vercel setup).
 // Empty string in local dev — Vite's proxy handles /api.
-export const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+export const API_BASE = (
+  import.meta.env.VITE_API_BASE_URL
+  || 'https://compeng-portal.onrender.com'
+).replace(/\/+$/, '');
 
 /** Prefix a relative path (e.g. "/api/me/avatar/") with the backend origin. */
 export function apiUrl(path) {
