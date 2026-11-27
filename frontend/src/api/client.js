@@ -4,7 +4,7 @@ const TOKEN_KEY = 'compeng.token';
 // Empty string in local dev — Vite's proxy handles /api.
 export const API_BASE = (
   import.meta.env.VITE_API_BASE_URL
-  || 'https://compeng-portal.onrender.com'
+  || 'https://compeng-api.onrender.com'
 ).replace(/\/+$/, '');
 
 /** Prefix a relative path (e.g. "/api/me/avatar/") with the backend origin. */
